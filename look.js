@@ -35,9 +35,25 @@ function on(){return document.documentElement.classList.contains("lk-portal")}
 function isDark(){return document.documentElement.classList.contains("lk-dark")}
 
 /* ---------- colours ---------- */
+/* Pure screen colours (like #0000ff blue or #ffff00 yellow) look cartoonish. These two helpers
+   keep the school's colour but soften it into a calm navy / gold for the Dark and Light looks. */
+function toHsl(h){var c=hx(h).map(function(x){return x/255}),mx=Math.max(c[0],c[1],c[2]),mn=Math.min(c[0],c[1],c[2]),l=(mx+mn)/2,d=mx-mn,hh=0,ss=0;
+ if(d){ss=l>.5?d/(2-mx-mn):d/(mx+mn);hh=mx===c[0]?((c[1]-c[2])/d+(c[1]<c[2]?6:0)):mx===c[1]?(c[2]-c[0])/d+2:(c[0]-c[1])/d+4;hh*=60}
+ return[hh,ss,l]}
+function fromHsl(h,s,l){h=((h%360)+360)%360;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12;return l-a*Math.max(-1,Math.min(k-3,9-k,1))}
+ return toH([f(0)*255,f(8)*255,f(4)*255])}
+function tameMain(c){var t=toHsl(c),h=t[0],s=t[1],l=t[2];
+ if(s<.12)return c; /* greys and blacks stay as they are */
+ if(h>=232&&h<=252)h=228; /* pure blue becomes navy blue */
+ return fromHsl(h,Math.min(s,.72),Math.max(.18,Math.min(l,.36)))}
+function tameGold(c){var t=toHsl(c),h=t[0],s=t[1],l=t[2];
+ if(s<.12)return c;
+ if(h>=50&&h<=70)h=45; /* pure yellow becomes gold */
+ return fromHsl(h,Math.min(s,.85),Math.max(.42,Math.min(l,.56)))}
+
 var KEYS=["pbg","phd","pcard","pin","pbd","pmu","ptx","pt","pg","pgr","gon","pbtn","pbon","perr","pok"];
 function palette(b,dk){
- var c=ok(b.colour,"#0b2a8f"),g=ok(b.colour2,"#f5b800"),v={};
+ var c=tameMain(ok(b.colour,"#0b2a8f")),g=tameGold(ok(b.colour2,"#f5b800")),v={};
  if(dk){
   var gl=lum(g)<.5?mix(g,"#ffffff",.55):g,bg=mix(c,"#05080f",.84),card=mix(c,"#0e1527",.82);
   v.pbg=bg;v.phd=mix(c,"#000000",.5);v.pcard=card;v.pin=mix(card,bg,.55);
@@ -144,8 +160,17 @@ function markPhone(){
  document.querySelectorAll('.lkS[data-lkp="isz"]').forEach(function(c){c.classList.toggle("on",c.getAttribute("data-v")===s)})
 }
 
+/* ready-made colours for the School page (the phone's own colour picker has no navy or gold) */
+var MAINS=[["#0b2a8f","Navy blue"],["#0a1f44","Deep navy"],["#1d44c4","Royal blue"],["#0f766e","Teal"],["#14532d","Forest green"],["#7a1230","Maroon"],["#5b21b6","Purple"],["#1f2937","Charcoal"]];
+var GOLDS=[["#d4a017","Gold"],["#f5b800","Bright gold"],["#e8710a","Orange"],["#c9a227","Old gold"],["#9ca3af","Silver"],["#38bdf8","Sky blue"],["#c62828","Red"],["#22a559","Green"]];
+function swatches(id,kind){
+ return'<div class="lkSwt" role="group" aria-label="Ready-made colours">'+(kind==="gold"?GOLDS:MAINS).map(function(x){return'<button type="button" class="lkSwB" data-lksw="'+id+'" data-c="'+x[0]+'" style="background:'+x[0]+'" aria-label="'+x[1]+'" title="'+x[1]+'"></button>'}).join("")+'</div>'
+}
+
 /* one click listener for the phone buttons and the Home Light/Dark button */
 document.addEventListener("click",function(e){
+ var w=e.target.closest&&e.target.closest("[data-lksw]");
+ if(w){var inp=document.getElementById(w.getAttribute("data-lksw"));if(inp){inp.value=w.getAttribute("data-c");inp.dispatchEvent(new Event("input",{bubbles:true}));inp.dispatchEvent(new Event("change",{bubbles:true}))}return}
  var t=e.target.closest&&e.target.closest("[data-lkt]");
  if(t){pset("p_look",isDark()?"light":"dark");apply();markPhone();return}
  var p=e.target.closest&&e.target.closest("[data-lkp]");
@@ -173,7 +198,7 @@ ${P}body{background:var(--pbg)!important;color:var(--ptx)}
 
 /* top bar: flat colour, no gradient */
 ${P}#top{background:var(--phd);border-bottom:1px solid var(--pbd);box-shadow:none;gap:10px;padding-bottom:10px}
-${P}#top .tt b{font-size:16px;font-weight:800;letter-spacing:.3px;color:#fff}
+${P}#top .tt b{font-size:16px;font-weight:700;letter-spacing:.3px;color:#fff}
 ${P}#top .tt span{color:rgba(255,255,255,.8);font-size:13px;font-weight:500;letter-spacing:0;text-transform:none}
 ${P}#top .bLogo.tiny{width:42px;height:42px;border:1px solid rgba(255,255,255,.35);border-radius:12px;background:rgba(255,255,255,.1);padding:4px}
 ${P}#top .bLogo.tiny.ini{color:#fff;background:rgba(255,255,255,.14)}
@@ -222,11 +247,11 @@ ${P}#side button.on{background:rgba(var(--pgr),.14);color:var(--pt)}
 .lkHi{display:flex;align-items:center;gap:10px;margin:2px 0 14px}
 .lkHt{flex:1;min-width:0}
 .lkGr{color:var(--pmu);font-size:15px;font-weight:600}
-.lkNm{font-size:28px;font-weight:800;line-height:1.15;color:var(--ptx);margin:2px 0 0;overflow-wrap:anywhere}
-.lkAv{width:46px;height:46px;border-radius:50%;background:rgba(var(--pgr),.14);color:var(--pt);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;flex:none}
+.lkNm{font-size:28px;font-weight:700;line-height:1.15;color:var(--ptx);margin:2px 0 0;overflow-wrap:anywhere}
+.lkAv{width:46px;height:46px;border-radius:50%;background:rgba(var(--pgr),.14);color:var(--pt);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;flex:none}
 .lkTg{display:flex;align-items:center;gap:6px;flex:none;border:1px solid var(--pbd);background:var(--pcard);color:var(--ptx);border-radius:12px;padding:0 12px;min-height:44px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .lkSt{display:flex;align-items:center;gap:12px;padding:11px 14px;border:1px solid var(--pbd);background:var(--pcard);border-radius:14px;margin-bottom:14px;font-size:15px;color:var(--pmu)}
-.lkSt .rl{background:rgba(var(--pgr),.14);color:var(--pt);padding:5px 12px;border-radius:8px;font-weight:800;white-space:nowrap}
+.lkSt .rl{background:rgba(var(--pgr),.14);color:var(--pt);padding:5px 12px;border-radius:8px;font-weight:700;white-space:nowrap}
 .lkSt .md{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ptx)}
 .lkGold{display:flex;align-items:center;gap:14px;width:100%;border:0;text-align:left;padding:16px;border-radius:16px;background:var(--pg);color:var(--gon);font:inherit;cursor:pointer;margin-bottom:12px}
 .lkGold .gi,.lkAd .gi{width:calc(var(--qi)*.85);height:calc(var(--qi)*.85);border-radius:14px;background:rgba(0,0,0,.14);display:flex;align-items:center;justify-content:center;flex:none}
@@ -239,21 +264,24 @@ ${P}#side button.on{background:rgba(var(--pgr),.14);color:var(--pt)}
 .lkSc .ico{width:calc(var(--qi)*.68);height:calc(var(--qi)*.68);border-radius:12px;background:rgba(var(--pgr),.14);color:var(--pt);display:flex;align-items:center;justify-content:center}
 .lkSc .ico .ic{width:calc(var(--qg)*.8);height:calc(var(--qg)*.8)}
 .lkSc .chv{color:var(--pmu);display:flex}
-.lkSc .nm{font-size:34px;font-weight:800;line-height:1.1;color:var(--ptx)}
+.lkSc .nm{font-size:34px;font-weight:700;line-height:1.1;color:var(--ptx)}
 .lkSc>b{font-size:17px}.lkSc small{color:var(--pmu);font-size:14px}
 .lkAd{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid var(--pbd);background:var(--pcard);border-radius:16px}
 .lkAd .gi{background:var(--pg);color:var(--gon)}
 .lkAd b{display:block;font-size:18px}.lkAd small{color:var(--pmu);font-size:14px}
-.lkPill{border:0;border-radius:12px;padding:11px 18px;min-height:44px;background:var(--pbtn);color:var(--pbon);font:inherit;font-size:15px;font-weight:800;cursor:pointer;flex:none}
-.lkQh{margin:22px 0 10px;font-size:17px;font-weight:800;color:var(--ptx)}
+.lkPill{border:0;border-radius:12px;padding:11px 18px;min-height:44px;background:var(--pbtn);color:var(--pbon);font:inherit;font-size:15px;font-weight:700;cursor:pointer;flex:none}
+.lkQh{margin:22px 0 10px;font-size:17px;font-weight:700;color:var(--ptx)}
 .lkQ{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--qmin),1fr));gap:10px;margin-bottom:20px}
 .lkT{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;padding:12px 6px;background:var(--pcard);border:1px solid var(--pbd);border-radius:16px;color:var(--ptx);font:inherit;cursor:pointer;min-width:0;text-align:center}
 .qi{width:var(--qi);height:var(--qi);border-radius:16px;background:rgba(var(--pgr),.14);color:var(--pt);display:flex;align-items:center;justify-content:center;flex:none}
 .qi .ic,.qi svg{width:var(--qg);height:var(--qg)}
-.ql{font-size:var(--ql);font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+.ql{font-size:var(--ql);font-weight:600;line-height:1.2;overflow-wrap:anywhere}
 .lkT:active,.lkSc:active,.lkTg:active,.lkOpt:active{filter:brightness(.94)}
 @media(min-width:700px){.lkQ{grid-template-columns:repeat(auto-fill,minmax(calc(var(--qmin) + 10px),1fr))}}
 
+.lkSwt{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 4px}
+.lkSwB{width:42px;height:42px;border-radius:50%;border:2px solid var(--bd);cursor:pointer;padding:0}
+.lkSwB:active{transform:scale(.94)}
 /* choosers (School page and Appearance page) */
 .lkOpts{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:10px;margin-top:10px}
 .lkOpt{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--card);color:var(--tx);border:2px solid var(--bd);border-radius:14px;padding:10px 8px 12px;font:inherit;cursor:pointer;text-align:center}
@@ -275,7 +303,7 @@ ${P}#side button.on{background:rgba(var(--pgr),.14);color:var(--pt)}
 `;
 var st=document.createElement("style");st.id="lkcss";st.textContent=css;document.head.appendChild(st);
 
-window.Look={bind:function(b){brandRef=b},apply:apply,on:on,mode:mode,home:home,picker:picker,select:select,selectSize:selectSize,phoneBox:phoneBox,markPhone:markPhone};
+window.Look={bind:function(b){brandRef=b},apply:apply,on:on,mode:mode,home:home,picker:picker,select:select,selectSize:selectSize,phoneBox:phoneBox,swatches:swatches,markPhone:markPhone};
 
 /* apply straight away, before Firebase loads, so there is no flash */
 try{
