@@ -1,0 +1,36 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null && request.auth.token.email != null; }
+    function me() { return request.auth.token.email.lower(); }
+    function isTeacher() { return signedIn() && exists(/databases/$(database)/documents/teachers/$(me())); }
+    function teacher() { return get(/databases/$(database)/documents/teachers/$(me())).data; }
+    function isAdmin() { return isTeacher() && teacher().role == 'admin'; }
+    function isTop() { return isTeacher() && (teacher().role == 'admin' || teacher().role == 'head'); }
+
+    // settings/school (name, motto, title, logo): anyone can read, only admin can change
+    // settings/lists (classes and subjects): staff can read, admin or head can change
+    match /settings/{id} {
+      allow read: if id == 'school' || isTeacher();
+      allow write: if (id == 'school' && isAdmin()) || (id == 'lists' && isTop());
+    }
+
+    // Staff: you can read your own record; only admin can read everyone or change anything
+    match /teachers/{email} {
+      allow read: if signedIn() && (me() == email || isAdmin());
+      allow write: if isAdmin();
+    }
+
+    // Pupils: staff can read, admin or head can add, edit and delete
+    match /students/{id} {
+      allow read: if isTeacher();
+      allow write: if isTop();
+    }
+
+    // Everything else stays locked until its part is added
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
