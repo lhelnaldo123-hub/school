@@ -15,6 +15,7 @@ window.SCHOOL_CONFIG={
   short:"Your School",
   appTitle:"SBA System",
   motto:"Your school motto",
+  tagline:"Building a Better Future Together",  /* small line under Loading on the start screen; the admin can change it */
   colour:"#0b2a8f",
   parentDomain:"@parent.school"  /* hidden ending added to a parent's phone number to make a login. For Tender Sprout use "@tscs-parent.com" so the existing parent accounts keep working. */
  }
