@@ -1,0 +1,16 @@
+{
+ "name": "SBA System",
+ "short_name": "SBA",
+ "start_url": "/",
+ "display": "standalone",
+ "background_color": "#0b2a8f",
+ "theme_color": "#0b2a8f",
+ "icons": [
+  {
+   "src": "logo.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}
