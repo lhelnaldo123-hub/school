@@ -22,9 +22,12 @@ service cloud.firestore {
 
     match /students/{id} {
       allow read: if isTeacher();
-      allow create, delete: if isTop();
+      allow create: if isTop() || (isTeacher() && request.resource.data.cls in myClasses());
+      allow delete: if isTop();
       allow update: if isTop()
-        || (isTeacher() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ph']));
+        || (isTeacher() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ph']))
+        || (isTeacher() && resource.data.cls in myClasses() && request.resource.data.cls in myClasses()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','cls','ph']));
     }
 
     match /scores/{id} {
