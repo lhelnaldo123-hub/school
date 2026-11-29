@@ -1,5 +1,5 @@
 /* Offline support. Change VERSION whenever you upload a new index.html or config.js. */
-const VERSION="school-v13";
+const VERSION="school-v19";
 const CORE=["./","./index.html","./config.js","./splash.js","./look.js","./manifest.json","./logo.png",
 "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js",
 "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js",
