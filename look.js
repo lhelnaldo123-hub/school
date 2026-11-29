@@ -182,8 +182,8 @@ try{var mq=window.matchMedia("(prefers-color-scheme: dark)"),fn=function(){if(mo
 var P="html.lk-portal ";
 var css=`
 /* icon sizes (every look). Medium is the normal size. */
-html{--qi:64px;--qg:28px;--qmin:94px;--ql:13.5px;--bi:22px;--ri:19px}
-html[data-isz=s]{--qi:50px;--qg:22px;--qmin:74px;--ql:12.5px;--bi:19px;--ri:16px}
+html{--qi:64px;--qg:28px;--qmin:94px;--ql:13px;--bi:22px;--ri:19px}
+html[data-isz=s]{--qi:50px;--qg:22px;--qmin:74px;--ql:12px;--bi:19px;--ri:16px}
 html[data-isz=l]{--qi:84px;--qg:38px;--qmin:136px;--ql:15.5px;--bi:30px;--ri:26px}
 html[data-isz] #bar button .ic{width:var(--bi);height:var(--bi)}
 html[data-isz] #side button .ic{width:calc(var(--bi) - 2px);height:calc(var(--bi) - 2px)}
@@ -200,7 +200,8 @@ ${P}body{background:var(--pbg)!important;color:var(--ptx)}
 ${P}#top{background:var(--phd);border-bottom:1px solid var(--pbd);box-shadow:none;gap:10px;padding-bottom:10px}
 ${P}#top .tt b{font-size:16px;font-weight:700;letter-spacing:.3px;color:#fff}
 ${P}#top .tt span{color:rgba(255,255,255,.8);font-size:13px;font-weight:500;letter-spacing:0;text-transform:none}
-${P}#top .bLogo.tiny{width:42px;height:42px;border:1px solid rgba(255,255,255,.35);border-radius:12px;background:rgba(255,255,255,.1);padding:4px}
+${P}#top .bLogo.tiny{width:44px;height:44px;border:0;border-radius:12px;background:#fff;padding:3px;overflow:hidden;box-sizing:border-box}
+${P}#top .bLogo.tiny img{width:100%;height:100%;object-fit:contain;border-radius:9px;display:block}
 ${P}#top .bLogo.tiny.ini{color:#fff;background:rgba(255,255,255,.14)}
 ${P}#top .icb{width:44px;height:44px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.12);border-radius:12px;color:#fff;align-items:center;justify-content:center;position:relative;margin:0;padding:0}
 ${P}#top #bk{margin-left:0}
@@ -272,7 +273,7 @@ ${P}#side button.on{background:rgba(var(--pgr),.14);color:var(--pt)}
 .lkPill{border:0;border-radius:12px;padding:11px 18px;min-height:44px;background:var(--pbtn);color:var(--pbon);font:inherit;font-size:15px;font-weight:700;cursor:pointer;flex:none}
 .lkQh{margin:22px 0 10px;font-size:17px;font-weight:700;color:var(--ptx)}
 .lkQ{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--qmin),1fr));gap:10px;margin-bottom:20px}
-.lkT{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;padding:12px 6px;background:var(--pcard);border:1px solid var(--pbd);border-radius:16px;color:var(--ptx);font:inherit;cursor:pointer;min-width:0;text-align:center}
+.lkT{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;padding:12px 4px;background:var(--pcard);border:1px solid var(--pbd);border-radius:16px;color:var(--ptx);font:inherit;cursor:pointer;min-width:0;text-align:center}
 .qi{width:var(--qi);height:var(--qi);border-radius:16px;background:rgba(var(--pgr),.14);color:var(--pt);display:flex;align-items:center;justify-content:center;flex:none}
 .qi .ic,.qi svg{width:var(--qg);height:var(--qg)}
 .ql{font-size:var(--ql);font-weight:600;line-height:1.2;overflow-wrap:anywhere}
