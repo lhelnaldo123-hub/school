@@ -12,7 +12,7 @@ service cloud.firestore {
 
     match /settings/{id} {
       allow read: if id == 'school' || isTeacher();
-      allow write: if (id == 'school' && isAdmin()) || ((id == 'lists' || id == 'extra') && isTop());
+      allow write: if (id == 'school' && isAdmin()) || ((id == 'lists' || id == 'extra' || id == 'timetable' || id == 'duty') && isTop());
     }
 
     match /teachers/{email} {
